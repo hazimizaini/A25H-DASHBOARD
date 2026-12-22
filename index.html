@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IB Economics • Cohort A25H Analytics</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ib: {
+              navy: '#002F6C',
+              navyDark: '#00224F',
+              blue: '#00A3E0',
+              teal: '#0082A8',
+              surface: '#F4F6F9'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #F4F6F9;
+      color: #0F172A;
+    }
+
+    /* Smooth interactive transitions for pie/donut slices */
+    .pie-slice {
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease, filter 0.2s ease;
+      transform-origin: center;
+      cursor: pointer;
+    }
+
+    .pie-slice:hover,
+    .pie-slice.active {
+      filter: drop-shadow(0 8px 16px rgba(0, 47, 108, 0.22));
+    }
+
+    .pie-slice.dimmed {
+      opacity: 0.32;
+    }
+
+    /* Floating dynamic tooltip */
+    #chart-tooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 60;
+      opacity: 0;
+      transform: translate(-50%, -105%) scale(0.96);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+      max-width: 330px;
+      width: max-content;
+    }
+
+    #chart-tooltip.visible {
+      opacity: 1;
+      transform: translate(-50%, -105%) scale(1);
+    }
+
+    /* Refined scrollbar for tables and detail lists */
+    .custom-scroll::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background-color: #CBD5E1;
+      border-radius: 9999px;
+    }
+
+    /* Smooth tab panel fade-in */
+    .tab-panel {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-ib-blue/20 selection:text-ib-navy">
+
+  <!-- Floating Dynamic Tooltip (Privacy compliant: no raw scores) -->
+  <div id="chart-tooltip" class="hidden sm:block bg-white/95 backdrop-blur-md border border-slate-200 shadow-2xl rounded-2xl p-3.5 text-sm">
+    <div id="tooltip-content"></div>
+  </div>
+
+  <!-- Top Official IB-Inspired Header Banner -->
+  <header class="bg-gradient-to-r from-[#002F6C] via-[#00357A] to-[#004494] text-white shadow-md border-b-4 border-[#00A3E0]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <!-- Subtle Geometric IB-Inspired Emblem (SVG Globe / Hexagon Motif) -->
+          <div class="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20 flex items-center justify-center shrink-0 shadow-inner">
+            <svg viewBox="0 0 64 64" class="w-10 h-10" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <!-- Outer Hexagon -->
+              <path d="M32 4L56 18V46L32 60L8 46V18L32 4Z" stroke="#00A3E0" stroke-width="2.5" stroke-linejoin="round"/>
+              <!-- Inner Globe -->
+              <circle cx="32" cy="32" r="15" stroke="#FFFFFF" stroke-width="2"/>
+              <ellipse cx="32" cy="32" rx="7" ry="15" stroke="#FFFFFF" stroke-width="1.5" stroke-opacity="0.85"/>
+              <line x1="17" y1="32" x2="47" y2="32" stroke="#FFFFFF" stroke-width="1.5" stroke-opacity="0.85"/>
+              <path d="M19.5 24.5C23.5 26.2 27.7 27 32 27C36.3 27 40.5 26.2 44.5 24.5" stroke="#00A3E0" stroke-width="1.5"/>
+              <path d="M19.5 39.5C23.5 37.8 27.7 37 32 37C36.3 37 40.5 37.8 44.5 39.5" stroke="#00A3E0" stroke-width="1.5"/>
+            </svg>
+          </div>
+
+          <div>
+            <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-semibold tracking-wider uppercase text-sky-100 mb-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#00A3E0]"></span>
+              International Baccalaureate &bull; Diploma Programme
+            </div>
+            <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white">
+              IB Economics &bull; Cohort A25H Analytics
+            </h1>
+            <p class="text-xs sm:text-sm text-sky-100/90 mt-0.5 font-medium">
+              Semester 3 Performance &amp; Paper-by-Paper Attainment
+            </p>
+          </div>
+        </div>
+
+        <!-- Privacy & Cohort Meta Pill -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-semibold text-white">
+            <svg class="w-4 h-4 text-[#00A3E0] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            </svg>
+            Grades &amp; Trends Only (No Raw Scores)
+          </div>
+        </div>
+      </div>
+
+      <!-- 2 Main Navigation Tabs inside Header -->
+      <nav class="mt-6 flex flex-wrap gap-2" role="tablist" aria-label="Main Dashboard Navigation">
+        <button id="main-tab-sem3" type="button" role="tab" aria-selected="true"
+          onclick="switchMainTab('sem3')"
+          class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-t-xl text-sm font-semibold transition-all bg-[#F4F6F9] text-[#002F6C] shadow-sm">
+          <svg class="w-4 h-4 text-[#00A3E0]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+          </svg>
+          Semester 3 Summary
+        </button>
+
+        <button id="main-tab-paper" type="button" role="tab" aria-selected="false"
+          onclick="switchMainTab('paper')"
+          class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-t-xl text-sm font-semibold transition-all bg-white/10 text-white/90 hover:bg-white/20">
+          <svg class="w-4 h-4 text-sky-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+          Analysis by Paper
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- ============================================================
+         TAB 1: SEMESTER 3 SUMMARY
+         ============================================================ -->
+    <main id="panel-sem3" class="tab-panel space-y-6">
+
+      <!-- KPI Summary Cards -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="sem3-kpi-grid"></section>
+
+      <!-- Two Side-by-Side Highlight Cards: Top 3 & Bottom 3 -->
+      <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Top 3 Performers -->
+        <div class="bg-white rounded-2xl border border-emerald-200/90 shadow-sm p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18"/>
+                </svg>
+              </span>
+              <div>
+                <h2 class="text-base font-bold text-[#002F6C]">Top 3 Performers</h2>
+                <p class="text-xs text-slate-500">Leading Semester 3 attainment</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Commendation
+            </span>
+          </div>
+          <ol id="top-3-list" class="space-y-2.5"></ol>
+        </div>
+
+        <!-- Bottom 3 (Focus Group) -->
+        <div class="bg-white rounded-2xl border border-rose-200/90 shadow-sm p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
+              </span>
+              <div>
+                <h2 class="text-base font-bold text-[#002F6C]">Bottom 3 (Focus Group)</h2>
+                <p class="text-xs text-slate-500">Targeted academic mentoring</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-600 border border-rose-200">
+              Support Focus
+            </span>
+          </div>
+          <ol id="bottom-3-list" class="space-y-2.5"></ol>
+        </div>
+      </section>
+
+      <!-- Interactive Pie / Donut Chart & Side Detail Panel -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+        <!-- Chart Card -->
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 flex flex-col justify-between">
+          <div class="flex flex-col gap-3 mb-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 id="sem3-chart-heading" class="text-base font-bold text-[#002F6C]">Sem 3 Trend Distribution</h2>
+                <p class="text-xs text-slate-500">Hover over any slice to view student names &bull; Click to filter</p>
+              </div>
+              <span id="sem3-lock-badge" class="hidden text-xs font-semibold px-2.5 py-1 rounded-full bg-sky-50 text-[#002F6C] border border-[#00A3E0]/40">
+                Filter Locked
+              </span>
+            </div>
+
+            <!-- View Switcher & Chart Type Toggle -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200/70" role="group" aria-label="Chart Grouping">
+                <button id="sem3-btn-view-trend" type="button" onclick="setSem3Grouping('trend')"
+                  class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-all bg-[#002F6C] text-white shadow-sm">
+                  Sem 3 Trend
+                </button>
+                <button id="sem3-btn-view-grade" type="button" onclick="setSem3Grouping('grade')"
+                  class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-[#002F6C]">
+                  Overall Grade
+                </button>
+              </div>
+
+              <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200/70" role="group" aria-label="Chart Style">
+                <button id="sem3-btn-style-pie" type="button" onclick="setSem3ChartStyle('pie')"
+                  class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-all bg-white text-[#002F6C] shadow-sm">
+                  Pie Chart
+                </button>
+                <button id="sem3-btn-style-donut" type="button" onclick="setSem3ChartStyle('donut')"
+                  class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-[#002F6C]">
+                  Donut Chart
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Responsive SVG Pie/Donut -->
+          <div class="relative w-full max-w-[330px] mx-auto aspect-square flex items-center justify-center">
+            <svg id="sem3-chart-svg" viewBox="-125 -125 250 250" class="w-full h-full overflow-visible" role="img" aria-label="Interactive Cohort A25H Semester 3 chart"></svg>
+            <div id="sem3-donut-center" class="hidden pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-6">
+              <span id="sem3-center-title" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">COHORT</span>
+              <span id="sem3-center-value" class="text-3xl font-extrabold text-[#002F6C] leading-tight">13</span>
+              <span id="sem3-center-sub" class="text-xs font-medium text-slate-500 mt-0.5">students</span>
+            </div>
+          </div>
+
+          <!-- Interactive Legend -->
+          <div id="sem3-chart-legend" class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap justify-center gap-2 sm:gap-3"></div>
+        </div>
+
+        <!-- Side Detail Panel -->
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 flex flex-col">
+          <div class="flex items-start justify-between gap-3 pb-4 border-b border-slate-100">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="sem3-detail-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+                  ALL STUDENTS (13)
+                </span>
+                <span id="sem3-detail-status" class="text-xs text-slate-400 font-medium">
+                  No filter active
+                </span>
+              </div>
+              <h2 id="sem3-detail-title" class="text-lg font-bold text-[#002F6C] mt-1.5">
+                Cohort A25H Roster
+              </h2>
+              <p id="sem3-detail-subtitle" class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                Hover over or click a chart slice to inspect students in that attainment band.
+              </p>
+            </div>
+            <button id="sem3-detail-reset" type="button" onclick="resetSem3Filter()"
+              class="hidden shrink-0 text-xs font-semibold text-white bg-[#002F6C] hover:bg-[#00224F] px-3 py-1.5 rounded-lg transition-colors">
+              Show All (13)
+            </button>
+          </div>
+
+          <div id="sem3-detail-list" class="mt-4 space-y-2.5 overflow-y-auto max-h-[340px] pr-1 flex-1 custom-scroll"></div>
+        </div>
+
+      </section>
+
+      <!-- Full Cohort Table (Sorted Alphabetically A-Z) -->
+      <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-[#002F6C]">Full Cohort Attainment Table</h2>
+            <p id="sem3-table-caption" class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              Showing all 13 students in alphabetical order (A–Z) with relative trajectory (Sem 1 &rarr; Sem 2 &rarr; Sem 3).
+            </p>
+          </div>
+          <button id="sem3-table-reset" type="button" onclick="resetSem3Filter()"
+            class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-200 text-[#002F6C] hover:bg-slate-50 transition-colors">
+            Show All (13)
+          </button>
+        </div>
+
+        <div class="overflow-x-auto custom-scroll">
+          <table class="w-full text-left border-collapse min-w-[660px]">
+            <thead>
+              <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200/80">
+                <th class="py-3.5 px-5 font-semibold">Student Name</th>
+                <th class="py-3.5 px-4 font-semibold text-center">Overall Grade</th>
+                <th class="py-3.5 px-4 font-semibold text-center">Sem 3 Trend</th>
+                <th class="py-3.5 px-5 font-semibold text-center">Relative Trend (Sem 1 &rarr; Sem 3)</th>
+              </tr>
+            </thead>
+            <tbody id="sem3-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ============================================================
+         TAB 2: ANALYSIS BY PAPER
+         ============================================================ -->
+    <main id="panel-paper" class="tab-panel hidden space-y-6">
+
+      <!-- Interactive Paper Selector Pills -->
+      <section class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-[#002F6C]">Select Examination Paper</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            Switch papers to view official IB Grade Boundaries, cohort attainment distribution, and breakdown.
+          </p>
+        </div>
+
+        <div class="inline-flex flex-wrap p-1.5 bg-slate-100 rounded-2xl border border-slate-200/70 gap-1" role="group" aria-label="Paper Selector">
+          <button id="paper-btn-p1" type="button" onclick="setActivePaper('p1')"
+            class="px-5 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-all bg-[#002F6C] text-white shadow-sm">
+            Paper 1
+          </button>
+          <button id="paper-btn-p2" type="button" onclick="setActivePaper('p2')"
+            class="px-5 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-all text-slate-600 hover:text-[#002F6C]">
+            Paper 2
+          </button>
+          <button id="paper-btn-p3" type="button" onclick="setActivePaper('p3')"
+            class="px-5 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-all text-slate-600 hover:text-[#002F6C]">
+            Paper 3
+          </button>
+        </div>
+      </section>
+
+      <!-- Official IB Grade Boundary Descriptions Card (ONLY place mark numbers appear) -->
+      <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+          <div>
+            <h3 id="paper-rubric-heading" class="text-sm sm:text-base font-bold text-[#002F6C]">
+              IB Grade Boundary Descriptions &mdash; Paper 1
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Official mark range reference for Grades 7 through 4.
+            </p>
+          </div>
+          <span class="self-start sm:self-center inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-sky-50 text-[#002F6C] border border-[#00A3E0]/30">
+            Reference Boundaries Only
+          </span>
+        </div>
+        <div id="paper-rubric-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </section>
+
+      <!-- Grade Distribution Summary KPI Cards -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="paper-kpi-grid"></section>
+
+      <!-- Interactive Pie / Donut Chart & Side Detail Panel -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+        <!-- Paper Chart Card -->
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 flex flex-col justify-between">
+          <div class="flex flex-wrap items-start justify-between gap-2 mb-4">
+            <div>
+              <h2 id="paper-chart-heading" class="text-base font-bold text-[#002F6C]">Paper 1 Grade Distribution</h2>
+              <p class="text-xs text-slate-500">Hover to view student names &bull; Click slice to filter</p>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <span id="paper-lock-badge" class="hidden text-xs font-semibold px-2.5 py-1 rounded-full bg-sky-50 text-[#002F6C] border border-[#00A3E0]/40">
+                Locked
+              </span>
+              <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200/70" role="group">
+                <button id="paper-btn-style-pie" type="button" onclick="setPaperChartStyle('pie')"
+                  class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-all bg-white text-[#002F6C] shadow-sm">
+                  Pie Chart
+                </button>
+                <button id="paper-btn-style-donut" type="button" onclick="setPaperChartStyle('donut')"
+                  class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-[#002F6C]">
+                  Donut Chart
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Responsive SVG Chart -->
+          <div class="relative w-full max-w-[330px] mx-auto aspect-square flex items-center justify-center">
+            <svg id="paper-chart-svg" viewBox="-125 -125 250 250" class="w-full h-full overflow-visible" role="img" aria-label="Paper grade distribution chart"></svg>
+            <div id="paper-donut-center" class="hidden pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-6">
+              <span id="paper-center-title" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">PAPER 1</span>
+              <span id="paper-center-value" class="text-3xl font-extrabold text-[#002F6C] leading-tight">13</span>
+              <span id="paper-center-sub" class="text-xs font-medium text-slate-500 mt-0.5">students</span>
+            </div>
+          </div>
+
+          <!-- Legend -->
+          <div id="paper-chart-legend" class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap justify-center gap-2 sm:gap-3"></div>
+        </div>
+
+        <!-- Side Detail Panel -->
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 flex flex-col">
+          <div class="flex items-start justify-between gap-3 pb-4 border-b border-slate-100">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="paper-detail-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+                  ALL GRADES (13)
+                </span>
+                <span id="paper-detail-status" class="text-xs text-slate-400 font-medium">
+                  No filter active
+                </span>
+              </div>
+              <h2 id="paper-detail-title" class="text-lg font-bold text-[#002F6C] mt-1.5">
+                Paper 1 Cohort List
+              </h2>
+              <p id="paper-detail-subtitle" class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                Hover over or click a grade slice to inspect student attainment.
+              </p>
+            </div>
+            <button id="paper-detail-reset" type="button" onclick="resetPaperFilter()"
+              class="hidden shrink-0 text-xs font-semibold text-white bg-[#002F6C] hover:bg-[#00224F] px-3 py-1.5 rounded-lg transition-colors">
+              Show All (13)
+            </button>
+          </div>
+
+          <div id="paper-detail-list" class="mt-4 space-y-2.5 overflow-y-auto max-h-[340px] pr-1 flex-1 custom-scroll"></div>
+        </div>
+
+      </section>
+
+      <!-- Full 13-Student Paper Breakdown Table -->
+      <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-[#002F6C]">Paper-by-Paper Attainment Breakdown</h2>
+            <p id="paper-table-caption" class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              Showing all 13 students in alphabetical order (A–Z).
+            </p>
+          </div>
+          <button id="paper-table-reset" type="button" onclick="resetPaperFilter()"
+            class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-200 text-[#002F6C] hover:bg-slate-50 transition-colors">
+            Show All (13)
+          </button>
+        </div>
+
+        <div class="overflow-x-auto custom-scroll">
+          <table class="w-full text-left border-collapse min-w-[660px]">
+            <thead>
+              <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200/80">
+                <th class="py-3.5 px-5 font-semibold">Student Name</th>
+                <th id="th-p1" class="py-3.5 px-4 font-semibold text-center transition-colors">Paper 1</th>
+                <th id="th-p2" class="py-3.5 px-4 font-semibold text-center transition-colors">Paper 2</th>
+                <th id="th-p3" class="py-3.5 px-5 font-semibold text-center transition-colors">Paper 3</th>
+              </tr>
+            </thead>
+            <tbody id="paper-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Subtle Footer -->
+    <footer class="pt-2 pb-6 text-center text-xs text-slate-400">
+      IB Economics &bull; Cohort A25H &bull; Internal Attainment Analytics &bull; No raw student scores displayed
+    </footer>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // EXACT COHORT A25H DATASET (13 STUDENTS)
+    // Strict Privacy Rule: relTrend values are used solely to compute relative
+    // SVG polyline geometry and are NEVER displayed as text or numbers.
+    // =========================================================================
+    const STUDENTS = [
+      { no: 1,  name: "AQILAH MAYSARA BINTI AMINUDIN",      overall: "Grade 6", trend: "UP",   relTrend: [64, 64, 71], p1: "Grade 4", p2: "Grade 7", p3: "Grade 6" },
+      { no: 2,  name: "EIMAN CAHAYA DINI BINTI NASIRON",      overall: "Grade 6", trend: "UP",   relTrend: [68, 68, 75], p1: "Grade 6", p2: "Grade 7", p3: "Grade 6" },
+      { no: 3,  name: "IMAN JASMINE BINTI ZULKARNAIN",        overall: "Grade 5", trend: "UP",   relTrend: [63, 57, 61], p1: "Grade 5", p2: "Grade 5", p3: "Grade 4" },
+      { no: 4,  name: "KHAIRUL ISYRAF BIN KHAIRULBAHAR",      overall: "Grade 5", trend: "DOWN", relTrend: [66, 68, 66], p1: "Grade 5", p2: "Grade 6", p3: "Grade 5" },
+      { no: 5,  name: "KHAIRUL SHAMIL IHSAN BIN SHUHAIMI",    overall: "Grade 5", trend: "UP",   relTrend: [53, 57, 60], p1: "Grade 4", p2: "Grade 5", p3: "Grade 4" },
+      { no: 6,  name: "KHAIRY MUZAFFAR BIN KHAIRULNIZWAN",    overall: "Grade 5", trend: "UP",   relTrend: [61, 60, 62], p1: "Grade 5", p2: "Grade 5", p3: "Grade 5" },
+      { no: 7,  name: "MELISSA ADRIANA BINTI IRWAN",          overall: "Grade 5", trend: "UP",   relTrend: [68, 57, 59], p1: "Grade 5", p2: "Grade 5", p3: "Grade 5" },
+      { no: 8,  name: "MUHAMMAD AMAN EDDIN BIN NORZAIDI",     overall: "Grade 5", trend: "DOWN", relTrend: [59, 60, 58], p1: "Grade 5", p2: "Grade 5", p3: "Grade 4" },
+      { no: 9,  name: "MUHAMMAD AMMAR ZAFRAN BIN MOHD SATAR", overall: "Grade 5", trend: "UP",   relTrend: [63, 55, 58], p1: "Grade 4", p2: "Grade 5", p3: "Grade 4" },
+      { no: 10, name: "MUHAMMAD FAEZ ZARIF BIN MUHD SHAMAN",  overall: "Grade 6", trend: "UP",   relTrend: [70, 67, 69], p1: "Grade 5", p2: "Grade 6", p3: "Grade 6" },
+      { no: 11, name: "MUHAMMAD FAWWAZ RIFAIE BIN RIDUAN",    overall: "Grade 6", trend: "DOWN", relTrend: [71, 74, 73], p1: "Grade 5", p2: "Grade 6", p3: "Grade 6" },
+      { no: 12, name: "MUHAMMAD ZAHIN RAZIN BIN ZAHARUDIN",   overall: "Grade 5", trend: "UP",   relTrend: [58, 54, 61], p1: "Grade 5", p2: "Grade 6", p3: "Grade 4" },
+      { no: 13, name: "SITI MARYAM SOFEA BINTI SHEIK IDRIS",  overall: "Grade 6", trend: "UP",   relTrend: [57, 62, 75], p1: "Grade 5", p2: "Grade 6", p3: "Grade 7" }
+    ];
+
+    const TOP_3_NAMES = [
+      "EIMAN CAHAYA DINI BINTI NASIRON",
+      "SITI MARYAM SOFEA BINTI SHEIK IDRIS",
+      "MUHAMMAD FAWWAZ RIFAIE BIN RIDUAN"
+    ];
+
+    const BOTTOM_3_NAMES = [
+      "MELISSA ADRIANA BINTI IRWAN",
+      "MUHAMMAD AMAN EDDIN BIN NORZAIDI",
+      "MUHAMMAD AMMAR ZAFRAN BIN MOHD SATAR"
+    ];
+
+    const GRADE_RANK = { "Grade 7": 7, "Grade 6": 6, "Grade 5": 5, "Grade 4": 4 };
+    const GRADE_ORDER = ["Grade 7", "Grade 6", "Grade 5", "Grade 4"];
+    const TREND_ORDER = ["UP", "DOWN", "STABLE"];
+
+    const GRADE_META = {
+      "Grade 7": { key: "Grade 7", label: "Grade 7", color: "#10B981", badgeClass: "bg-emerald-100 text-emerald-800 border border-emerald-200", softBg: "bg-emerald-50/70", borderClass: "border-emerald-200", ringClass: "ring-2 ring-emerald-500", desc: "Excellent attainment band (Grade 7)." },
+      "Grade 6": { key: "Grade 6", label: "Grade 6", color: "#00A3E0", badgeClass: "bg-sky-100 text-[#002F6C] border border-[#00A3E0]/40",   softBg: "bg-sky-50/70",     borderClass: "border-sky-200",     ringClass: "ring-2 ring-[#00A3E0]",   desc: "Very good attainment band (Grade 6)." },
+      "Grade 5": { key: "Grade 5", label: "Grade 5", color: "#F59E0B", badgeClass: "bg-amber-100 text-amber-800 border border-amber-200",      softBg: "bg-amber-50/70",   borderClass: "border-amber-200",   ringClass: "ring-2 ring-amber-400",   desc: "Good attainment band (Grade 5)." },
+      "Grade 4": { key: "Grade 4", label: "Grade 4", color: "#F43F5E", badgeClass: "bg-rose-100 text-rose-800 border border-rose-200",         softBg: "bg-rose-50/70",    borderClass: "border-rose-200",    ringClass: "ring-2 ring-rose-400",    desc: "Satisfactory attainment; targeted support recommended (Grade 4)." }
+    };
+
+    const TREND_META = {
+      UP:     { key: "UP",     label: "UP",     color: "#10B981", badgeClass: "bg-emerald-100 text-emerald-800 border border-emerald-200", softBg: "bg-emerald-50/60", borderClass: "border-emerald-200", ringClass: "ring-2 ring-emerald-500", desc: "Students showing positive momentum (UP) in Semester 3." },
+      DOWN:   { key: "DOWN",   label: "DOWN",   color: "#F43F5E", badgeClass: "bg-rose-100 text-rose-800 border border-rose-200",         softBg: "bg-rose-50/60",    borderClass: "border-rose-200",    ringClass: "ring-2 ring-rose-400",    desc: "Students experiencing a decline (DOWN) in Semester 3." },
+      STABLE: { key: "STABLE", label: "STABLE", color: "#64748B", badgeClass: "bg-slate-200 text-slate-700 border border-slate-300",      softBg: "bg-slate-50",      borderClass: "border-slate-300",   ringClass: "ring-2 ring-slate-400",   desc: "Students maintaining a consistent (STABLE) trajectory." }
+    };
+
+    // Official IB Grade Boundary Descriptions (only place mark numbers appear)
+    const PAPER_META = {
+      p1: {
+        key: "p1",
+        label: "Paper 1",
+        ranges: {
+          "Grade 7": "20–25",
+          "Grade 6": "17–19",
+          "Grade 5": "14–16",
+          "Grade 4": "10–13"
+        }
+      },
+      p2: {
+        key: "p2",
+        label: "Paper 2",
+        ranges: {
+          "Grade 7": "32–40",
+          "Grade 6": "28–31",
+          "Grade 5": "22–27",
+          "Grade 4": "16–21"
+        }
+      },
+      p3: {
+        key: "p3",
+        label: "Paper 3",
+        ranges: {
+          "Grade 7": "48–60",
+          "Grade 6": "41–47",
+          "Grade 5": "33–40",
+          "Grade 4": "24–32"
+        }
+      }
+    };
+
+    // Interactive State
+    let activeMainTab = "sem3";
+    let sem3Grouping = "trend";
+    let sem3ChartStyle = "pie";
+    let sem3LockedFilter = null;
+    let sem3HoveredFilter = null;
+
+    let activePaper = "p1";
+    let paperChartStyle = "pie";
+    let paperLockedGrade = null;
+    let paperHoveredGrade = null;
+
+    // =========================================================================
+    // SVG GEOMETRY & TOOLTIP HELPERS
+    // =========================================================================
+    function polarToCartesian(radius, angleDeg) {
+      const rad = ((angleDeg - 90) * Math.PI) / 180.0;
+      return { x: radius * Math.cos(rad), y: radius * Math.sin(rad) };
+    }
+
+    function createSlicePath(outerR, innerR, startAngle, endAngle) {
+      if (endAngle - startAngle >= 359.99) {
+        if (innerR <= 0) {
+          return `M 0 ${-outerR} A ${outerR} ${outerR} 0 1 1 0 ${outerR} A ${outerR} ${outerR} 0 1 1 0 ${-outerR} Z`;
+        }
+        return [
+          `M 0 ${-outerR} A ${outerR} ${outerR} 0 1 1 0 ${outerR} A ${outerR} ${outerR} 0 1 1 0 ${-outerR} Z`,
+          `M 0 ${-innerR} A ${innerR} ${innerR} 0 1 0 0 ${innerR} A ${innerR} ${innerR} 0 1 0 0 ${-innerR} Z`
+        ].join(" ");
+      }
+      const startOuter = polarToCartesian(outerR, endAngle);
+      const endOuter = polarToCartesian(outerR, startAngle);
+      const largeArc = endAngle - startAngle <= 180 ? 0 : 1;
+
+      if (innerR <= 0) {
+        return `M 0 0 L ${endOuter.x} ${endOuter.y} A ${outerR} ${outerR} 0 ${largeArc} 1 ${startOuter.x} ${startOuter.y} Z`;
+      }
+      const startInner = polarToCartesian(innerR, endAngle);
+      const endInner = polarToCartesian(innerR, startAngle);
+      return [
+        `M ${endOuter.x} ${endOuter.y}`,
+        `A ${outerR} ${outerR} 0 ${largeArc} 1 ${startOuter.x} ${startOuter.y}`,
+        `L ${startInner.x} ${startInner.y}`,
+        `A ${innerR} ${innerR} 0 ${largeArc} 0 ${endInner.x} ${endInner.y}`,
+        `Z`
+      ].join(" ");
+    }
+
+    function showTooltip(label, color, badgeClass, studentsList, event) {
+      if (!event) return;
+      const tooltip = document.getElementById("chart-tooltip");
+      const content = document.getElementById("tooltip-content");
+      const pct = ((studentsList.length / STUDENTS.length) * 100).toFixed(1);
+
+      const namesHtml = studentsList.map(s => `
+        <li class="flex items-start gap-1.5 text-xs text-slate-700 leading-snug">
+          <span class="text-slate-400 font-semibold shrink-0">${s.no}.</span>
+          <span>${s.name}</span>
+        </li>
+      `).join("");
+
+      content.innerHTML = `
+        <div class="flex items-center justify-between gap-4 pb-2 mb-2 border-b border-slate-100">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full" style="background:${color}"></span>
+            <span class="font-bold text-[#002F6C] text-sm">${label}</span>
+          </div>
+          <span class="text-xs font-semibold px-2 py-0.5 rounded-full ${badgeClass}">
+            ${studentsList.length} &bull; ${pct}%
+          </span>
+        </div>
+        <ul class="space-y-1.5">${namesHtml}</ul>
+        <div class="mt-2 pt-1.5 border-t border-slate-100 text-[10px] text-slate-400 text-center">
+          Click slice to lock filter below
+        </div>
+      `;
+
+      tooltip.classList.add("visible");
+      moveTooltip(event);
+    }
+
+    function moveTooltip(event) {
+      const tooltip = document.getElementById("chart-tooltip");
+      if (!tooltip.classList.contains("visible")) return;
+      const pad = 16;
+      let x = event.clientX;
+      let y = event.clientY - 12;
+
+      const rect = tooltip.getBoundingClientRect();
+      if (x - rect.width / 2 < pad) x = rect.width / 2 + pad;
+      if (x + rect.width / 2 > window.innerWidth - pad) x = window.innerWidth - rect.width / 2 - pad;
+      if (y - rect.height < pad) y = event.clientY + rect.height + 24;
+
+      tooltip.style.left = `${x}px`;
+      tooltip.style.top = `${y}px`;
+    }
+
+    function hideTooltip() {
+      document.getElementById("chart-tooltip").classList.remove("visible");
+    }
+
+    // Relative Trend Sparkline SVG (Sem 1 -> Sem 2 -> Sem 3, NO numeric labels)
+    function createSparklineSvg(student) {
+      const vals = student.relTrend;
+      const minV = Math.min(...vals);
+      const maxV = Math.max(...vals);
+      const span = maxV - minV || 1;
+      const xs = [10, 48, 86];
+      const ys = vals.map(v => (24 - ((v - minV) / span) * 16).toFixed(1));
+      const color = student.trend === "UP" ? "#10B981" : student.trend === "DOWN" ? "#F43F5E" : "#64748B";
+      const pts = xs.map((x, i) => `${x},${ys[i]}`).join(" ");
+      const dots = xs.map((x, i) => `<circle cx="${x}" cy="${ys[i]}" r="3" fill="#ffffff" stroke="${color}" stroke-width="2" />`).join("");
+
+      return `
+        <svg viewBox="0 0 96 32" class="w-24 h-8 mx-auto overflow-visible" aria-hidden="true">
+          <line x1="6" y1="26" x2="90" y2="26" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="2 2" />
+          <polyline fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />
+          ${dots}
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // MAIN TAB NAVIGATION
+    // =========================================================================
+    function switchMainTab(tab) {
+      activeMainTab = tab;
+      hideTooltip();
+
+      const btnSem3 = document.getElementById("main-tab-sem3");
+      const btnPaper = document.getElementById("main-tab-paper");
+      const panelSem3 = document.getElementById("panel-sem3");
+      const panelPaper = document.getElementById("panel-paper");
+
+      if (tab === "sem3") {
+        btnSem3.className = "inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-t-xl text-sm font-semibold transition-all bg-[#F4F6F9] text-[#002F6C] shadow-sm";
+        btnSem3.setAttribute("aria-selected", "true");
+        btnPaper.className = "inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-t-xl text-sm font-semibold transition-all bg-white/10 text-white/90 hover:bg-white/20";
+        btnPaper.setAttribute("aria-selected", "false");
+        panelSem3.classList.remove("hidden");
+        panelPaper.classList.add("hidden");
+        updateSem3UI();
+      } else {
+        btnPaper.className = "inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-t-xl text-sm font-semibold transition-all bg-[#F4F6F9] text-[#002F6C] shadow-sm";
+        btnPaper.setAttribute("aria-selected", "true");
+        btnSem3.className = "inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-t-xl text-sm font-semibold transition-all bg-white/10 text-white/90 hover:bg-white/20";
+        btnSem3.setAttribute("aria-selected", "false");
+        panelPaper.classList.remove("hidden");
+        panelSem3.classList.add("hidden");
+        updatePaperUI();
+      }
+    }
+
+    // =========================================================================
+    // TAB 1: SEMESTER 3 SUMMARY
+    // =========================================================================
+    function renderSem3KPIs() {
+      const grid = document.getElementById("sem3-kpi-grid");
+      const upCount = STUDENTS.filter(s => s.trend === "UP").length;
+      const downCount = STUDENTS.filter(s => s.trend === "DOWN").length;
+      const stableCount = STUDENTS.filter(s => s.trend === "STABLE").length;
+      const total = STUDENTS.length;
+
+      const isUpLocked = sem3LockedFilter && sem3LockedFilter.type === "trend" && sem3LockedFilter.value === "UP";
+      const isDownLocked = sem3LockedFilter && sem3LockedFilter.type === "trend" && sem3LockedFilter.value === "DOWN";
+
+      grid.innerHTML = `
+        <div class="bg-white border border-slate-200/80 border-t-4 border-t-[#002F6C] rounded-2xl p-4 sm:p-5 shadow-sm flex items-center justify-between">
+          <div>
+            <span class="text-xs font-semibold tracking-wider text-slate-500 uppercase">Total Students</span>
+            <div class="mt-1 flex items-baseline gap-2">
+              <span class="text-2xl font-extrabold text-[#002F6C]">${total}</span>
+              <span class="text-xs font-medium text-slate-500">enrolled</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-1">Cohort A25H</p>
+          </div>
+          <span class="w-11 h-11 rounded-2xl bg-sky-50 text-[#002F6C] flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+          </span>
+        </div>
+
+        <button type="button" onclick="toggleSem3Filter('trend', 'UP')"
+          class="text-left bg-white hover:bg-emerald-50/40 border border-slate-200/80 border-t-4 border-t-emerald-500 rounded-2xl p-4 sm:p-5 shadow-sm transition-all flex items-center justify-between ${isUpLocked ? 'ring-2 ring-emerald-500' : ''}">
+          <div>
+            <span class="text-xs font-semibold tracking-wider text-emerald-600 uppercase">Improving / UP</span>
+            <div class="mt-1 flex items-baseline gap-2">
+              <span class="text-2xl font-extrabold text-slate-900">${upCount}</span>
+              <span class="text-xs font-medium text-slate-500">(${((upCount/total)*100).toFixed(1)}%)</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Click to filter</p>
+          </div>
+          <span class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+            </svg>
+          </span>
+        </button>
+
+        <button type="button" onclick="toggleSem3Filter('trend', 'DOWN')"
+          class="text-left bg-white hover:bg-rose-50/40 border border-slate-200/80 border-t-4 border-t-rose-500 rounded-2xl p-4 sm:p-5 shadow-sm transition-all flex items-center justify-between ${isDownLocked ? 'ring-2 ring-rose-500' : ''}">
+          <div>
+            <span class="text-xs font-semibold tracking-wider text-rose-500 uppercase">Declining / DOWN</span>
+            <div class="mt-1 flex items-baseline gap-2">
+              <span class="text-2xl font-extrabold text-slate-900">${downCount}</span>
+              <span class="text-xs font-medium text-slate-500">(${((downCount/total)*100).toFixed(1)}%)</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Click to filter</p>
+          </div>
+          <span class="w-11 h-11 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"/>
+            </svg>
+          </span>
+        </button>
+
+        <div class="bg-white border border-slate-200/80 border-t-4 border-t-slate-400 rounded-2xl p-4 sm:p-5 shadow-sm flex items-center justify-between opacity-80">
+          <div>
+            <span class="text-xs font-semibold tracking-wider text-slate-500 uppercase">Stable Trend</span>
+            <div class="mt-1 flex items-baseline gap-2">
+              <span class="text-2xl font-extrabold text-slate-900">${stableCount}</span>
+              <span class="text-xs font-medium text-slate-500">(0.0%)</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-1">No students</p>
+          </div>
+          <span class="w-11 h-11 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14"/>
+            </svg>
+          </span>
+        </div>
+      `;
+    }
+
+    function renderTopBottomLists() {
+      const topEl = document.getElementById("top-3-list");
+      const bottomEl = document.getElementById("bottom-3-list");
+
+      topEl.innerHTML = TOP_3_NAMES.map((name, idx) => {
+        const s = STUDENTS.find(item => item.name === name);
+        return `
+          <li class="flex items-center justify-between gap-3 p-3 rounded-xl bg-emerald-50/60 border border-emerald-100">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+              <span class="text-xs sm:text-sm font-semibold text-slate-900 truncate">${s.name}</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${GRADE_META[s.overall].badgeClass}">${s.overall}</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${TREND_META[s.trend].badgeClass}">${s.trend}</span>
+            </div>
+          </li>
+        `;
+      }).join("");
+
+      bottomEl.innerHTML = BOTTOM_3_NAMES.map((name, idx) => {
+        const s = STUDENTS.find(item => item.name === name);
+        return `
+          <li class="flex items-center justify-between gap-3 p-3 rounded-xl bg-rose-50/60 border border-rose-100">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-7 h-7 rounded-full bg-rose-500 text-white text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+              <span class="text-xs sm:text-sm font-semibold text-slate-900 truncate">${s.name}</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${GRADE_META[s.overall].badgeClass}">${s.overall}</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${TREND_META[s.trend].badgeClass}">${s.trend}</span>
+            </div>
+          </li>
+        `;
+      }).join("");
+    }
+
+    function getSem3Categories() {
+      if (sem3Grouping === "trend") {
+        return TREND_ORDER
+          .map(k => ({ type: "trend", value: k, meta: TREND_META[k], students: STUDENTS.filter(s => s.trend === k) }))
+          .filter(c => c.students.length > 0);
+      }
+      return GRADE_ORDER
+        .map(g => ({ type: "grade", value: g, meta: GRADE_META[g], students: STUDENTS.filter(s => s.overall === g) }))
+        .filter(c => c.students.length > 0);
+    }
+
+    function getSem3FilteredStudents(filterObj) {
+      let list = [...STUDENTS];
+      if (filterObj) {
+        if (filterObj.type === "trend") list = list.filter(s => s.trend === filterObj.value);
+        if (filterObj.type === "grade") list = list.filter(s => s.overall === filterObj.value);
+      }
+      return list.sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
+    }
+
+    function setSem3Grouping(mode) {
+      sem3Grouping = mode;
+      sem3LockedFilter = null;
+      sem3HoveredFilter = null;
+      hideTooltip();
+
+      const btnT = document.getElementById("sem3-btn-view-trend");
+      const btnG = document.getElementById("sem3-btn-view-grade");
+      if (mode === "trend") {
+        btnT.className = "px-3 py-1.5 text-xs font-semibold rounded-lg transition-all bg-[#002F6C] text-white shadow-sm";
+        btnG.className = "px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-[#002F6C]";
+      } else {
+        btnG.className = "px-3 py-1.5 text-xs font-semibold rounded-lg transition-all bg-[#002F6C] text-white shadow-sm";
+        btnT.className = "px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-[#002F6C]";
+      }
+      updateSem3UI();
+    }
+
+    function setSem3ChartStyle(style) {
+      sem3ChartStyle = style;
+      const btnPie = document.getElementById("sem3-btn-style-pie");
+      const btnDonut = document.getElementById("sem3-btn-style-donut");
+      if (style === "pie") {
+        btnPie.className = "px-3 py-1.5 text-xs font-semibold rounded-lg transition-all bg-white text-[#002F6C] shadow-sm";
+        btnDonut.className = "px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-[#002F6C]";
+      } else {
+        btnDonut.className = "px-3 py-1.5 text-xs font-semibold rounded-lg transition-all bg-white text-[#002F6C] shadow-sm";
+        btnPie.className = "px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-[#002F6C]";
+      }
+      renderSem3Chart();
+    }
+
+    function toggleSem3Filter(type, value) {
+      if (sem3LockedFilter && sem3LockedFilter.type === type && sem3LockedFilter.value === value) {
+        sem3LockedFilter = null;
+      } else {
+        sem3LockedFilter = { type, value };
+      }
+      updateSem3UI();
+    }
+
+    function resetSem3Filter() {
+      sem3LockedFilter = null;
+      sem3HoveredFilter = null;
+      hideTooltip();
+      updateSem3UI();
+    }
+
+    function renderSem3Chart() {
+      const svg = document.getElementById("sem3-chart-svg");
+      const legend = document.getElementById("sem3-chart-legend");
+      const heading = document.getElementById("sem3-chart-heading");
+      svg.innerHTML = "";
+
+      heading.textContent = sem3Grouping === "trend" ? "Sem 3 Trend Distribution" : "Overall Grade Distribution";
+
+      const cats = getSem3Categories();
+      const outerR = 100;
+      const innerR = sem3ChartStyle === "donut" ? 56 : 0;
+      const total = STUDENTS.length;
+      const active = sem3HoveredFilter || sem3LockedFilter;
+
+      let angle = 0;
+      cats.forEach(cat => {
+        const count = cat.students.length;
+        const pct = ((count / total) * 100).toFixed(1);
+        const span = (count / total) * 360;
+        const start = angle;
+        const end = angle + span;
+        const mid = start + span / 2;
+        angle = end;
+
+        const isSel = active && active.type === cat.type && active.value === cat.value;
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", createSlicePath(outerR, innerR, start, end));
+        path.setAttribute("fill", cat.meta.color);
+        path.setAttribute("stroke", "#ffffff");
+        path.setAttribute("stroke-width", "3");
+        path.setAttribute("fill-rule", "evenodd");
+        path.setAttribute("class", "pie-slice");
+        path.setAttribute("aria-label", `${cat.meta.label}: ${count} students (${pct}%)`);
+
+        if (isSel) {
+          const off = span >= 359.9 ? { x: 0, y: 0 } : polarToCartesian(8, mid);
+          path.style.transform = `translate(${off.x}px, ${off.y}px) scale(1.03)`;
+          path.classList.add("active");
+        } else if (active && !isSel) {
+          path.classList.add("dimmed");
+        }
+
+        path.addEventListener("mouseenter", e => {
+          sem3HoveredFilter = { type: cat.type, value: cat.value };
+          renderSem3Chart();
+          renderSem3Detail(sem3HoveredFilter, false);
+          showTooltip(cat.meta.label, cat.meta.color, cat.meta.badgeClass, cat.students, e);
+        });
+        path.addEventListener("mousemove", moveTooltip);
+        path.addEventListener("mouseleave", () => {
+          sem3HoveredFilter = null;
+          hideTooltip();
+          renderSem3Chart();
+          renderSem3Detail(sem3LockedFilter, Boolean(sem3LockedFilter));
+        });
+        path.addEventListener("click", () => toggleSem3Filter(cat.type, cat.value));
+        svg.appendChild(path);
+
+        const lblR = span >= 359.9 ? 0 : (sem3ChartStyle === "donut" ? 78 : 62);
+        const pos = lblR === 0 ? { x: 0, y: 0 } : polarToCartesian(lblR, mid);
+        const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        txt.setAttribute("x", pos.x);
+        txt.setAttribute("y", pos.y);
+        txt.setAttribute("text-anchor", "middle");
+        txt.setAttribute("dominant-baseline", "central");
+        txt.setAttribute("fill", "#ffffff");
+        txt.setAttribute("font-size", "11");
+        txt.setAttribute("font-weight", "700");
+        txt.style.pointerEvents = "none";
+        if (isSel && span < 359.9) {
+          const off = polarToCartesian(8, mid);
+          txt.style.transform = `translate(${off.x}px, ${off.y}px)`;
+          txt.style.transition = "transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1)";
+        }
+        txt.textContent = `${pct}%`;
+        svg.appendChild(txt);
+      });
+
+      legend.innerHTML = cats.map(cat => {
+        const pct = ((cat.students.length / total) * 100).toFixed(1);
+        return `
+          <button type="button" onclick="toggleSem3Filter('${cat.type}', '${cat.value}')"
+            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl hover:bg-slate-50 transition-colors text-xs sm:text-sm font-medium text-slate-700">
+            <span class="w-3 h-3 rounded-full" style="background:${cat.meta.color}"></span>
+            ${cat.meta.label} (${cat.students.length} &bull; ${pct}%)
+          </button>
+        `;
+      }).join("");
+
+      const centerBox = document.getElementById("sem3-donut-center");
+      if (sem3ChartStyle === "donut") {
+        centerBox.classList.remove("hidden");
+        const tEl = document.getElementById("sem3-center-title");
+        const vEl = document.getElementById("sem3-center-value");
+        const sEl = document.getElementById("sem3-center-sub");
+        if (active) {
+          const meta = active.type === "trend" ? TREND_META[active.value] : GRADE_META[active.value];
+          const list = getSem3FilteredStudents(active);
+          tEl.textContent = meta.label;
+          tEl.style.color = meta.color;
+          vEl.textContent = list.length;
+          sEl.textContent = `${((list.length/total)*100).toFixed(1)}% of cohort`;
+        } else {
+          tEl.textContent = "COHORT";
+          tEl.style.color = "#94A3B8";
+          vEl.textContent = total;
+          sEl.textContent = "students";
+        }
+      } else {
+        centerBox.classList.add("hidden");
+      }
+    }
+
+    function renderSem3Detail(filterObj, isLocked) {
+      const badge = document.getElementById("sem3-detail-badge");
+      const status = document.getElementById("sem3-detail-status");
+      const title = document.getElementById("sem3-detail-title");
+      const subtitle = document.getElementById("sem3-detail-subtitle");
+      const listEl = document.getElementById("sem3-detail-list");
+      const resetBtn = document.getElementById("sem3-detail-reset");
+
+      const list = getSem3FilteredStudents(filterObj);
+
+      if (filterObj) {
+        const meta = filterObj.type === "trend" ? TREND_META[filterObj.value] : GRADE_META[filterObj.value];
+        const pct = ((list.length / STUDENTS.length) * 100).toFixed(1);
+        badge.textContent = `${meta.label} (${list.length} • ${pct}%)`;
+        badge.className = `inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${meta.badgeClass}`;
+        status.textContent = isLocked ? "Filter locked" : "Hover preview";
+        title.textContent = `Students — ${meta.label}`;
+        subtitle.textContent = meta.desc;
+        resetBtn.classList.toggle("hidden", !sem3LockedFilter);
+      } else {
+        badge.textContent = "ALL STUDENTS (13)";
+        badge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700";
+        status.textContent = "No filter active";
+        title.textContent = "Cohort A25H Roster";
+        subtitle.textContent = "Hover over or click a chart slice to inspect students in that attainment band.";
+        resetBtn.classList.add("hidden");
+      }
+
+      listEl.innerHTML = list.map(s => `
+        <div class="flex items-center justify-between gap-2 p-3 rounded-xl border ${GRADE_META[s.overall].borderClass} ${GRADE_META[s.overall].softBg}">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-xs font-bold text-slate-400 shrink-0">#${s.no}</span>
+            <span class="text-xs sm:text-sm font-semibold text-slate-900 truncate">${s.name}</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${GRADE_META[s.overall].badgeClass}">${s.overall}</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${TREND_META[s.trend].badgeClass}">${s.trend}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderSem3Table() {
+      const tbody = document.getElementById("sem3-table-body");
+      const caption = document.getElementById("sem3-table-caption");
+      const list = getSem3FilteredStudents(sem3LockedFilter);
+
+      if (sem3LockedFilter) {
+        const meta = sem3LockedFilter.type === "trend" ? TREND_META[sem3LockedFilter.value] : GRADE_META[sem3LockedFilter.value];
+        caption.textContent = `Filtered by ${meta.label} (${list.length} of 13 students) • Alphabetical order (A–Z).`;
+      } else {
+        caption.textContent = "Showing all 13 students in alphabetical order (A–Z) with relative trajectory (Sem 1 → Sem 2 → Sem 3).";
+      }
+
+      tbody.innerHTML = list.map(s => `
+        <tr class="hover:bg-slate-50/80 transition-colors">
+          <td class="py-3 px-5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-medium text-slate-900">${s.name}</span>
+              <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-[#002F6C] border border-slate-200/80">A25H</span>
+            </div>
+          </td>
+          <td class="py-3 px-4 text-center">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${GRADE_META[s.overall].badgeClass}">
+              ${s.overall}
+            </span>
+          </td>
+          <td class="py-3 px-4 text-center">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${TREND_META[s.trend].badgeClass}">
+              ${s.trend}
+            </span>
+          </td>
+          <td class="py-3 px-5 text-center">
+            ${createSparklineSvg(s)}
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function updateSem3UI() {
+      renderSem3KPIs();
+      renderTopBottomLists();
+      renderSem3Chart();
+      renderSem3Detail(sem3HoveredFilter || sem3LockedFilter, Boolean(sem3LockedFilter));
+      renderSem3Table();
+      document.getElementById("sem3-lock-badge").classList.toggle("hidden", !sem3LockedFilter);
+    }
+
+    // =========================================================================
+    // TAB 2: ANALYSIS BY PAPER
+    // =========================================================================
+    function setActivePaper(paperKey) {
+      activePaper = paperKey;
+      paperLockedGrade = null;
+      paperHoveredGrade = null;
+      hideTooltip();
+
+      ["p1", "p2", "p3"].forEach(k => {
+        const btn = document.getElementById(`paper-btn-${k}`);
+        if (k === paperKey) {
+          btn.className = "px-5 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-all bg-[#002F6C] text-white shadow-sm";
+        } else {
+          btn.className = "px-5 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-all text-slate-600 hover:text-[#002F6C]";
+        }
+      });
+
+      updatePaperUI();
+    }
+
+    function setPaperChartStyle(style) {
+      paperChartStyle = style;
+      const btnPie = document.getElementById("paper-btn-style-pie");
+      const btnDonut = document.getElementById("paper-btn-style-donut");
+      if (style === "pie") {
+        btnPie.className = "px-3 py-1.5 text-xs font-semibold rounded-lg transition-all bg-white text-[#002F6C] shadow-sm";
+        btnDonut.className = "px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-[#002F6C]";
+      } else {
+        btnDonut.className = "px-3 py-1.5 text-xs font-semibold rounded-lg transition-all bg-white text-[#002F6C] shadow-sm";
+        btnPie.className = "px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-[#002F6C]";
+      }
+      renderPaperChart();
+    }
+
+    function togglePaperGradeFilter(gradeKey) {
+      const count = STUDENTS.filter(s => s[activePaper] === gradeKey).length;
+      if (count === 0) return;
+      paperLockedGrade = paperLockedGrade === gradeKey ? null : gradeKey;
+      updatePaperUI();
+    }
+
+    function resetPaperFilter() {
+      paperLockedGrade = null;
+      paperHoveredGrade = null;
+      hideTooltip();
+      updatePaperUI();
+    }
+
+    function getPaperFilteredStudents(gradeFilter) {
+      let list = [...STUDENTS];
+      if (gradeFilter) {
+        list = list.filter(s => s[activePaper] === gradeFilter);
+      }
+      return list.sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
+    }
+
+    function renderPaperRubric() {
+      const heading = document.getElementById("paper-rubric-heading");
+      const grid = document.getElementById("paper-rubric-grid");
+      const pMeta = PAPER_META[activePaper];
+
+      heading.textContent = `IB Grade Boundary Descriptions — ${pMeta.label}`;
+      grid.innerHTML = GRADE_ORDER.map(g => {
+        const meta = GRADE_META[g];
+        return `
+          <div class="rounded-xl border ${meta.borderClass} ${meta.softBg} p-3.5 flex flex-col gap-1">
+            <span class="self-start inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold ${meta.badgeClass}">
+              ${meta.label}
+            </span>
+            <span class="text-sm font-bold text-[#002F6C] mt-1">${pMeta.ranges[g]} marks</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderPaperKPIs() {
+      const grid = document.getElementById("paper-kpi-grid");
+      const total = STUDENTS.length;
+
+      grid.innerHTML = GRADE_ORDER.map(g => {
+        const meta = GRADE_META[g];
+        const count = STUDENTS.filter(s => s[activePaper] === g).length;
+        const pct = ((count / total) * 100).toFixed(1);
+        const isLocked = paperLockedGrade === g;
+        const disabledClass = count === 0 ? "opacity-60 cursor-default" : "cursor-pointer hover:bg-slate-50/70";
+
+        return `
+          <button type="button" ${count === 0 ? "disabled" : ""}
+            onclick="togglePaperGradeFilter('${g}')"
+            class="text-left bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-sm transition-all flex items-center justify-between ${disabledClass} ${isLocked ? meta.ringClass : ''}">
+            <div>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold ${meta.badgeClass}">
+                ${meta.label}
+              </span>
+              <div class="mt-2 flex items-baseline gap-1.5">
+                <span class="text-2xl font-extrabold text-[#002F6C]">${count}</span>
+                <span class="text-xs font-medium text-slate-500">(${pct}%)</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">${count === 0 ? "No students" : "Click to filter"}</p>
+            </div>
+            <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background:${meta.color}"></span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderPaperChart() {
+      const svg = document.getElementById("paper-chart-svg");
+      const legend = document.getElementById("paper-chart-legend");
+      const heading = document.getElementById("paper-chart-heading");
+      svg.innerHTML = "";
+
+      const pMeta = PAPER_META[activePaper];
+      heading.textContent = `${pMeta.label} Grade Distribution`;
+
+      const cats = GRADE_ORDER
+        .map(g => ({ key: g, meta: GRADE_META[g], students: STUDENTS.filter(s => s[activePaper] === g) }))
+        .filter(c => c.students.length > 0);
+
+      const outerR = 100;
+      const innerR = paperChartStyle === "donut" ? 56 : 0;
+      const total = STUDENTS.length;
+      const active = paperHoveredGrade || paperLockedGrade;
+
+      let angle = 0;
+      cats.forEach(cat => {
+        const count = cat.students.length;
+        const pct = ((count / total) * 100).toFixed(1);
+        const span = (count / total) * 360;
+        const start = angle;
+        const end = angle + span;
+        const mid = start + span / 2;
+        angle = end;
+
+        const isSel = active === cat.key;
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", createSlicePath(outerR, innerR, start, end));
+        path.setAttribute("fill", cat.meta.color);
+        path.setAttribute("stroke", "#ffffff");
+        path.setAttribute("stroke-width", "3");
+        path.setAttribute("fill-rule", "evenodd");
+        path.setAttribute("class", "pie-slice");
+        path.setAttribute("aria-label", `${cat.meta.label}: ${count} students (${pct}%)`);
+
+        if (isSel) {
+          const off = span >= 359.9 ? { x: 0, y: 0 } : polarToCartesian(8, mid);
+          path.style.transform = `translate(${off.x}px, ${off.y}px) scale(1.03)`;
+          path.classList.add("active");
+        } else if (active && !isSel) {
+          path.classList.add("dimmed");
+        }
+
+        path.addEventListener("mouseenter", e => {
+          paperHoveredGrade = cat.key;
+          renderPaperChart();
+          renderPaperDetail(cat.key, false);
+          showTooltip(`${pMeta.label} • ${cat.meta.label}`, cat.meta.color, cat.meta.badgeClass, cat.students, e);
+        });
+        path.addEventListener("mousemove", moveTooltip);
+        path.addEventListener("mouseleave", () => {
+          paperHoveredGrade = null;
+          hideTooltip();
+          renderPaperChart();
+          renderPaperDetail(paperLockedGrade, Boolean(paperLockedGrade));
+        });
+        path.addEventListener("click", () => togglePaperGradeFilter(cat.key));
+        svg.appendChild(path);
+
+        const lblR = span >= 359.9 ? 0 : (paperChartStyle === "donut" ? 78 : 62);
+        const pos = lblR === 0 ? { x: 0, y: 0 } : polarToCartesian(lblR, mid);
+        const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        txt.setAttribute("x", pos.x);
+        txt.setAttribute("y", pos.y);
+        txt.setAttribute("text-anchor", "middle");
+        txt.setAttribute("dominant-baseline", "central");
+        txt.setAttribute("fill", "#ffffff");
+        txt.setAttribute("font-size", "11");
+        txt.setAttribute("font-weight", "700");
+        txt.style.pointerEvents = "none";
+        if (isSel && span < 359.9) {
+          const off = polarToCartesian(8, mid);
+          txt.style.transform = `translate(${off.x}px, ${off.y}px)`;
+          txt.style.transition = "transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1)";
+        }
+        txt.textContent = `${pct}%`;
+        svg.appendChild(txt);
+      });
+
+      legend.innerHTML = cats.map(cat => {
+        const pct = ((cat.students.length / total) * 100).toFixed(1);
+        return `
+          <button type="button" onclick="togglePaperGradeFilter('${cat.key}')"
+            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl hover:bg-slate-50 transition-colors text-xs sm:text-sm font-medium text-slate-700">
+            <span class="w-3 h-3 rounded-full" style="background:${cat.meta.color}"></span>
+            ${cat.meta.label} (${cat.students.length} &bull; ${pct}%)
+          </button>
+        `;
+      }).join("");
+
+      const centerBox = document.getElementById("paper-donut-center");
+      if (paperChartStyle === "donut") {
+        centerBox.classList.remove("hidden");
+        const tEl = document.getElementById("paper-center-title");
+        const vEl = document.getElementById("paper-center-value");
+        const sEl = document.getElementById("paper-center-sub");
+        if (active) {
+          const meta = GRADE_META[active];
+          const list = getPaperFilteredStudents(active);
+          tEl.textContent = meta.label;
+          tEl.style.color = meta.color;
+          vEl.textContent = list.length;
+          sEl.textContent = `${((list.length/total)*100).toFixed(1)}% of cohort`;
+        } else {
+          tEl.textContent = pMeta.label.toUpperCase();
+          tEl.style.color = "#94A3B8";
+          vEl.textContent = total;
+          sEl.textContent = "students";
+        }
+      } else {
+        centerBox.classList.add("hidden");
+      }
+    }
+
+    function renderPaperDetail(gradeFilter, isLocked) {
+      const badge = document.getElementById("paper-detail-badge");
+      const status = document.getElementById("paper-detail-status");
+      const title = document.getElementById("paper-detail-title");
+      const subtitle = document.getElementById("paper-detail-subtitle");
+      const listEl = document.getElementById("paper-detail-list");
+      const resetBtn = document.getElementById("paper-detail-reset");
+
+      const pMeta = PAPER_META[activePaper];
+      const list = getPaperFilteredStudents(gradeFilter);
+
+      if (gradeFilter) {
+        const meta = GRADE_META[gradeFilter];
+        const pct = ((list.length / STUDENTS.length) * 100).toFixed(1);
+        badge.textContent = `${meta.label} (${list.length} • ${pct}%)`;
+        badge.className = `inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${meta.badgeClass}`;
+        status.textContent = isLocked ? "Filter locked" : "Hover preview";
+        title.textContent = `${pMeta.label} — ${meta.label}`;
+        subtitle.textContent = meta.desc;
+        resetBtn.classList.toggle("hidden", !paperLockedGrade);
+      } else {
+        badge.textContent = "ALL GRADES (13)";
+        badge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700";
+        status.textContent = "No filter active";
+        title.textContent = `${pMeta.label} Cohort List`;
+        subtitle.textContent = "Hover over or click a grade slice to inspect student attainment.";
+        resetBtn.classList.add("hidden");
+      }
+
+      listEl.innerHTML = list.map(s => {
+        const g = s[activePaper];
+        return `
+          <div class="flex items-center justify-between gap-2 p-3 rounded-xl border ${GRADE_META[g].borderClass} ${GRADE_META[g].softBg}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-xs font-bold text-slate-400 shrink-0">#${s.no}</span>
+              <span class="text-xs sm:text-sm font-semibold text-slate-900 truncate">${s.name}</span>
+            </div>
+            <span class="shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${GRADE_META[g].badgeClass}">
+              ${GRADE_META[g].label}
+            </span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderPaperTable() {
+      const tbody = document.getElementById("paper-table-body");
+      const caption = document.getElementById("paper-table-caption");
+      const pMeta = PAPER_META[activePaper];
+      const list = getPaperFilteredStudents(paperLockedGrade);
+
+      ["p1", "p2", "p3"].forEach(k => {
+        const th = document.getElementById(`th-${k}`);
+        if (k === activePaper) {
+          th.className = "py-3.5 px-4 font-bold text-center bg-sky-50/90 text-[#002F6C] border-b-2 border-[#00A3E0] transition-colors";
+        } else {
+          th.className = "py-3.5 px-4 font-semibold text-center text-slate-500 transition-colors";
+        }
+      });
+
+      if (paperLockedGrade) {
+        caption.textContent = `Filtered by ${pMeta.label} (${paperLockedGrade}) • Showing ${list.length} of 13 students in alphabetical order (A–Z).`;
+      } else {
+        caption.textContent = `Showing all 13 students in alphabetical order (A–Z).`;
+      }
+
+      tbody.innerHTML = list.map(s => `
+        <tr class="hover:bg-slate-50/80 transition-colors">
+          <td class="py-3 px-5 font-medium text-slate-900">${s.name}</td>
+          <td class="py-3 px-4 text-center ${activePaper === 'p1' ? 'bg-sky-50/40' : ''}">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${GRADE_META[s.p1].badgeClass}">
+              ${s.p1}
+            </span>
+          </td>
+          <td class="py-3 px-4 text-center ${activePaper === 'p2' ? 'bg-sky-50/40' : ''}">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${GRADE_META[s.p2].badgeClass}">
+              ${s.p2}
+            </span>
+          </td>
+          <td class="py-3 px-5 text-center ${activePaper === 'p3' ? 'bg-sky-50/40' : ''}">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${GRADE_META[s.p3].badgeClass}">
+              ${s.p3}
+            </span>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function updatePaperUI() {
+      renderPaperRubric();
+      renderPaperKPIs();
+      renderPaperChart();
+      renderPaperDetail(paperHoveredGrade || paperLockedGrade, Boolean(paperLockedGrade));
+      renderPaperTable();
+      document.getElementById("paper-lock-badge").classList.toggle("hidden", !paperLockedGrade);
+    }
+
+    // Initialize dashboard on load
+    window.addEventListener("DOMContentLoaded", () => {
+      updateSem3UI();
+      updatePaperUI();
+    });
+  </script>
+</body>
+</html>
